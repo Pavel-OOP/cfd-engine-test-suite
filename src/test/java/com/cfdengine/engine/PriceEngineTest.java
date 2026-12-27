@@ -73,8 +73,8 @@ class PriceEngineTest {
 
         Quote quote = engine.applySpread(raw, config);
 
-        assertEquals(new BigDecimal("145.490"), quote.getBid());
-        assertEquals(new BigDecimal("145.510"), quote.getAsk());
+        assertEquals(0, new BigDecimal("145.490").compareTo(quote.getBid()));
+        assertEquals(0, new BigDecimal("145.510").compareTo(quote.getAsk()));
     }
 
     @Test

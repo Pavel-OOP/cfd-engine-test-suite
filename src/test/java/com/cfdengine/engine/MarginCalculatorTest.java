@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import java.math.BigDecimal;
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MarginCalculatorTest {
@@ -54,22 +55,22 @@ class MarginCalculatorTest {
     @Test
     @DisplayName("margin level 150% when equity is 1.5x used margin")
     void marginLevel_healthy() {
-        BigDecimal result = calculator.marginLevel(
+        Optional<BigDecimal> result = calculator.marginLevel( 
                 new BigDecimal("6000"),   // equity
                 new BigDecimal("4000")    // used margin
         );
         // (6000 / 4000) * 100 = 150.00
-        assertEquals(new BigDecimal("150.00"), result);
+        assertEquals(Optional.of(new BigDecimal("150.00")), result);
     }
 
     @Test
     @DisplayName("margin level with zero used margin returns very large number")
     void marginLevel_noPositions() {
-        BigDecimal result = calculator.marginLevel(
+        Optional<BigDecimal> result = calculator.marginLevel(
                 new BigDecimal("10000"),
                 BigDecimal.ZERO
         );
-        assertTrue(result.compareTo(new BigDecimal("100000")) > 0);
+        assertTrue(result.isEmpty());
     }
 
     @Test
