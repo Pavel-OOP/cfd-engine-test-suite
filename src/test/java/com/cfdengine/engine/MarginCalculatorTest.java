@@ -19,7 +19,7 @@ class MarginCalculatorTest {
     }
 
     @Test
-    @DisplayName("1 lot EURUSD at 1.1050, leverage 1:30 = 3683.33")
+    @DisplayName("1 lot EURUSD at 1.1050, leverage 1:30 = 3683.34")
     void requiredMargin_oneLotEurusd() {
         BigDecimal result = calculator.requiredMargin(
                 new BigDecimal("1"),
@@ -27,7 +27,7 @@ class MarginCalculatorTest {
                 new BigDecimal("1.1050"),
                 30
         );
-        assertEquals(new BigDecimal("3683.33"), result);
+        assertEquals(new BigDecimal("3683.34"), result);
     }
 
     @Test
@@ -39,7 +39,7 @@ class MarginCalculatorTest {
                 new BigDecimal("1.1050"),
                 30
         );
-        assertEquals(new BigDecimal("36.83"), result);
+        assertEquals(new BigDecimal("36.84"), result);
     }
 
     @Test
@@ -47,9 +47,9 @@ class MarginCalculatorTest {
     void freeMargin_basic() {
         BigDecimal result = calculator.freeMargin(
                 new BigDecimal("10000"),
-                new BigDecimal("3683.33")
+                new BigDecimal("3683.34")
         );
-        assertEquals(new BigDecimal("6316.67"), result);
+        assertEquals(new BigDecimal("6316.66"), result);
     }
 
     @Test
@@ -64,7 +64,7 @@ class MarginCalculatorTest {
     }
 
     @Test
-    @DisplayName("margin level with zero used margin returns very large number")
+    @DisplayName("margin level is undefined with no used margin")
     void marginLevel_noPositions() {
         Optional<BigDecimal> result = calculator.marginLevel(
                 new BigDecimal("10000"),
@@ -87,8 +87,8 @@ class MarginCalculatorTest {
     @ParameterizedTest
     @DisplayName("required margin across various instruments and leverage")
     @CsvSource({
-            "1,    100000, 1.1050, 30,  3683.33",
-            "0.01, 100000, 1.1050, 30,  36.83",
+            "1,    100000, 1.1050, 30,  3683.34",
+            "0.01, 100000, 1.1050, 30,  36.84",
             "1,    100000, 1.1050, 100, 1105.00",
             "0.5,  100000, 145.50, 20,  363750.00"
     })

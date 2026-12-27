@@ -89,4 +89,13 @@ class PriceEngineTest {
         // quote.getSpread() = ask - bid should equal the config spread
         assertEquals(0, configSpread.compareTo(quote.getSpread()));
     }
+
+    @Test
+    @DisplayName("odd spread is not widened by rounding")
+    void oddSpread_notWidened() {
+        BigDecimal spread = new BigDecimal("0.00015");
+        Quote quote = engine.applySpread(
+                new RawPrice(new BigDecimal("1.10500"), now), eurusdConfig(spread));
+        assertEquals(0, spread.compareTo(quote.getSpread()));
+    }
 }

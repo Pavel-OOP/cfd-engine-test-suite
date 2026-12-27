@@ -9,8 +9,7 @@ import java.math.RoundingMode;
 public class PriceEngine {
 
     public Quote applySpread(RawPrice raw, InstrumentConfig config) {
-        BigDecimal halfSpread = config.getSpread()
-                .divide(BigDecimal.valueOf(2), 5, RoundingMode.HALF_UP);
+        BigDecimal halfSpread = config.getSpread().divide(BigDecimal.valueOf(2));
 
         BigDecimal bid = raw.getMid().subtract(halfSpread);
         BigDecimal ask = raw.getMid().add(halfSpread);
