@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,11 +26,13 @@ class OrderValidatorTest {
         validator = new OrderValidator();
 
         // Standard retail account: €10k balance, 1:30 leverage
-        account = new Account(new BigDecimal("10000"), 30);
+        account = new Account(new BigDecimal("10000"), Currency.getInstance("EUR"), 30);
 
         // EURUSD config: 2 pip spread, 100k contract, 0.01-100 lots, 1:30 max
         config = new InstrumentConfig(
                 "EURUSD",
+                Currency.getInstance("EUR"), // base currency
+                Currency.getInstance("USD"), // quote currency
                 new BigDecimal("0.00020"),  // spread
                 100000,                      // contract size
                 new BigDecimal("0.01"),      // min lot
@@ -146,7 +149,7 @@ class OrderValidatorTest {
     @DisplayName("leverage exceeding instrument max is rejected")
     void leverageExceeded_violation() {
         // Account with 1:50 but instrument only allows 1:30
-        Account highLevAccount = new Account(new BigDecimal("10000"), 50);
+        Account highLevAccount = new Account(new BigDecimal("10000"), Currency.getInstance("EUR"), 50);
         Order order = makeOrder(new BigDecimal("1"));
         List<String> violations = validator.validate(order, highLevAccount, config);
         assertFalse(violations.isEmpty());

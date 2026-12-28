@@ -8,9 +8,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Currency;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PnLCalculatorTest {
+
+    private static final Currency USD = Currency.getInstance("USD");
 
     private PnLCalculator calculator;
     private Instant now;
@@ -32,6 +36,12 @@ class PnLCalculatorTest {
         );
     }
 
+    // USD account trading EURUSD: P&L is already in account currency
+    private BigDecimal unrealisedPnL(Position pos, Quote quote) {
+        return calculator.unrealisedPnL(pos, quote, USD, USD,
+                new CurrencyConverter(new FixedRates(Map.of())));
+    }
+
     private Quote makeQuote(String bid, String ask) {
         return new Quote(new BigDecimal(bid), new BigDecimal(ask), now);
     }
@@ -42,7 +52,7 @@ class PnLCalculatorTest {
         Position pos = makePosition(Direction.BUY, "1.10500");
         Quote current = makeQuote("1.10700", "1.10720");
 
-        BigDecimal pnl = calculator.unrealisedPnL(pos, current);
+        BigDecimal pnl = unrealisedPnL(pos, current);
 
         // (1.10700 - 1.10500) * 1 * 100000 = 200.00
         assertEquals(0, new BigDecimal("200").compareTo(pnl));
@@ -54,7 +64,7 @@ class PnLCalculatorTest {
         Position pos = makePosition(Direction.SELL, "1.10500");
         Quote current = makeQuote("1.10280", "1.10300");
 
-        BigDecimal pnl = calculator.unrealisedPnL(pos, current);
+        BigDecimal pnl = unrealisedPnL(pos, current);
 
         // (1.10500 - 1.10300) * 1 * 100000 = 200.00
         assertEquals(0, new BigDecimal("200").compareTo(pnl));
@@ -66,7 +76,7 @@ class PnLCalculatorTest {
         Position pos = makePosition(Direction.BUY, "1.10500");
         Quote current = makeQuote("1.10200", "1.10220");
 
-        BigDecimal pnl = calculator.unrealisedPnL(pos, current);
+        BigDecimal pnl = unrealisedPnL(pos, current);
 
         // (1.10200 - 1.10500) * 1 * 100000 = -300.00
         assertEquals(0, new BigDecimal("-300").compareTo(pnl));
@@ -78,7 +88,7 @@ class PnLCalculatorTest {
         Position pos = makePosition(Direction.BUY, "1.10520");
         Quote current = makeQuote("1.10500", "1.10520");
 
-        BigDecimal pnl = calculator.unrealisedPnL(pos, current);
+        BigDecimal pnl = unrealisedPnL(pos, current);
 
         // (1.10500 - 1.10520) * 1 * 100000 = -20.00 (the spread cost)
         assertEquals(0, new BigDecimal("-20").compareTo(pnl));
@@ -90,12 +100,12 @@ class PnLCalculatorTest {
         Position pos = makePosition(Direction.BUY, "1.10500");
 
         Quote up = makeQuote("1.10700", "1.10720");
-        BigDecimal pnlUp = calculator.unrealisedPnL(pos, up);
+        BigDecimal pnlUp = unrealisedPnL(pos, up);
         assertTrue(pnlUp.compareTo(BigDecimal.ZERO) > 0,
                 "P&L should be positive when price is up");
 
         Quote down = makeQuote("1.10100", "1.10120");
-        BigDecimal pnlDown = calculator.unrealisedPnL(pos, down);
+        BigDecimal pnlDown = unrealisedPnL(pos, down);
         assertTrue(pnlDown.compareTo(BigDecimal.ZERO) < 0,
                 "P&L should be negative when price drops below entry");
     }

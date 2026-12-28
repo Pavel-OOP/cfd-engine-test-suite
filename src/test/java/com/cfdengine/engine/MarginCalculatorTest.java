@@ -5,7 +5,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import com.cfdengine.config.InstrumentConfig;
+import com.cfdengine.model.Quote;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Currency;
+import java.util.Map;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,28 +23,32 @@ class MarginCalculatorTest {
         calculator = new MarginCalculator();
     }
 
+    // EUR account, EURUSD 1.1000/1.1002, contract size 100,000
+    private BigDecimal requiredMargin(String symbol, BigDecimal lots, int leverage) {
+        InstrumentConfig config = new InstrumentConfig(symbol,
+                Currency.getInstance(symbol.substring(0, 3)),
+                Currency.getInstance(symbol.substring(3)),
+                new BigDecimal("0.00020"), 100000,
+                new BigDecimal("0.01"), new BigDecimal("100"),
+                new BigDecimal("0.0001"), 30);
+        CurrencyConverter converter = new CurrencyConverter(new FixedRates(Map.of("EURUSD",
+                new Quote(new BigDecimal("1.1000"), new BigDecimal("1.1002"), Instant.EPOCH))));
+        return calculator.requiredMargin(
+                lots, config, Currency.getInstance("EUR"), leverage, converter);
+    }
+
     @Test
-    @DisplayName("1 lot EURUSD at 1.1050, leverage 1:30 = 3683.34")
+    @DisplayName("1 lot EURUSD, leverage 1:30 = 3333.34")
     void requiredMargin_oneLotEurusd() {
-        BigDecimal result = calculator.requiredMargin(
-                new BigDecimal("1"),
-                100000,
-                new BigDecimal("1.1050"),
-                30
-        );
-        assertEquals(new BigDecimal("3683.34"), result);
+        BigDecimal result = requiredMargin("EURUSD", new BigDecimal("1"), 30);
+        assertEquals(new BigDecimal("3333.34"), result);
     }
 
     @Test
     @DisplayName("0.01 micro lot precision check")
     void requiredMargin_microLot() {
-        BigDecimal result = calculator.requiredMargin(
-                new BigDecimal("0.01"),
-                100000,
-                new BigDecimal("1.1050"),
-                30
-        );
-        assertEquals(new BigDecimal("36.84"), result);
+        BigDecimal result = requiredMargin("EURUSD", new BigDecimal("0.01"), 30);
+        assertEquals(new BigDecimal("33.34"), result);
     }
 
     @Test
@@ -87,15 +96,14 @@ class MarginCalculatorTest {
     @ParameterizedTest
     @DisplayName("required margin across various instruments and leverage")
     @CsvSource({
-            "1,    100000, 1.1050, 30,  3683.34",
-            "0.01, 100000, 1.1050, 30,  36.84",
-            "1,    100000, 1.1050, 100, 1105.00",
-            "0.5,  100000, 145.50, 20,  363750.00"
+            "EURUSD, 1,    30,  3333.34",
+            "EURUSD, 0.01, 30,  33.34",
+            "EURUSD, 1,    100, 1000.00",
+            "USDJPY, 0.5,  20,  2272.73"
     })
     void requiredMargin_variousInputs(
-            BigDecimal lot, int contract,
-            BigDecimal price, int lev, BigDecimal expected) {
-        BigDecimal result = calculator.requiredMargin(lot, contract, price, lev);
+            String symbol, BigDecimal lots, int leverage, BigDecimal expected) {
+        BigDecimal result = requiredMargin(symbol, lots, leverage);
         assertEquals(expected, result);
     }
 }

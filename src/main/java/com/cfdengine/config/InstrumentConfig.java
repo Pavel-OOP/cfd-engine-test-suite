@@ -1,10 +1,13 @@
 package com.cfdengine.config;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 
 public class InstrumentConfig {
 
     private final String symbol;
+    private final Currency baseCurrency;
+    private final Currency quoteCurrency;
     private final BigDecimal spread;
     private final int contractSize;
     private final BigDecimal minLot;
@@ -12,11 +15,14 @@ public class InstrumentConfig {
     private final BigDecimal pipSize;
     private final int maxLeverage;
 
-    public InstrumentConfig(String symbol, BigDecimal spread,
+    public InstrumentConfig(String symbol, Currency baseCurrency,
+                            Currency quoteCurrency, BigDecimal spread,
                             int contractSize, BigDecimal minLot,
                             BigDecimal maxLot, BigDecimal pipSize,
                             int maxLeverage) {
         this.symbol = symbol;
+        this.baseCurrency = baseCurrency;
+        this.quoteCurrency = quoteCurrency;
         this.spread = spread;
         this.contractSize = contractSize;
         this.minLot = minLot;
@@ -26,6 +32,8 @@ public class InstrumentConfig {
     }
 
     public String getSymbol() { return symbol; }
+    public Currency getBaseCurrency() { return baseCurrency; }
+    public Currency getQuoteCurrency() { return quoteCurrency; }
     public BigDecimal getSpread() { return spread; }
     public int getContractSize() { return contractSize; }
     public BigDecimal getMinLot() { return minLot; }

@@ -2,13 +2,18 @@ package com.cfdengine.engine;
 import java.math.RoundingMode;
 import java.util.Optional;
 import java.math.BigDecimal;
+import java.util.Currency;
+import com.cfdengine.config.InstrumentConfig;
 
 public class MarginCalculator {
 
     public BigDecimal requiredMargin(
-            BigDecimal lotSize, int contractSize,
-            BigDecimal price, int leverage) {
-        return (lotSize.multiply(BigDecimal.valueOf(contractSize)).multiply(price)).divide(BigDecimal.valueOf(leverage), 2, RoundingMode.CEILING);
+            BigDecimal lots, InstrumentConfig config,
+            Currency accountCurrency, int leverage, CurrencyConverter converter) {
+        BigDecimal divisor = BigDecimal.valueOf(leverage)
+                .multiply(converter.debitRate(accountCurrency, config.getBaseCurrency()));
+        return lots.multiply(BigDecimal.valueOf(config.getContractSize()))
+                .divide(divisor, 2, RoundingMode.CEILING);
     }
 
     public BigDecimal freeMargin(

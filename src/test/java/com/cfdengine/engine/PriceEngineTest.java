@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Currency;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PriceEngineTest {
@@ -23,7 +24,8 @@ class PriceEngineTest {
 
     private InstrumentConfig eurusdConfig(BigDecimal spread) {
         return new InstrumentConfig(
-                "EURUSD", spread, 100000,
+                "EURUSD", Currency.getInstance("EUR"), Currency.getInstance("USD"),
+                spread, 100000,
                 new BigDecimal("0.01"), new BigDecimal("100"),
                 new BigDecimal("0.0001"), 30
         );
@@ -64,6 +66,7 @@ class PriceEngineTest {
         RawPrice raw = new RawPrice(new BigDecimal("145.500"), now);
         InstrumentConfig config = new InstrumentConfig(
                 "USDJPY",
+                Currency.getInstance("USD"), Currency.getInstance("JPY"),
                 new BigDecimal("0.020"),    // 2 pip spread for JPY
                 100000,
                 new BigDecimal("0.01"), new BigDecimal("100"),
